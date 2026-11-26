@@ -67,6 +67,7 @@ INSTALLED_APPS = [
     "django_filters",
     "user",
     "user_profile",
+    "post",
 ]
 
 if IS_DEV:
