@@ -11,11 +11,12 @@ class Post(models.Model):
         upload_to=generate_post_image_path, blank=True, null=True
     )
 
-    user = models.ForeignKey(
+    author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="posts",
     )
+    tags = models.ManyToManyField("Tag", blank=True, related_name="posts")
     # TODO: add comments relations
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
