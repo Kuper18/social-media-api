@@ -22,16 +22,35 @@ class PostSerializer(serializers.ModelSerializer):
         )
         read_only_fields = ("id", "image", "created_at", "updated_at")
 
-    @atomic
-    def create(self, validated_data):
-        tags_data = validated_data.pop("tags")
-        post = Post.objects.create(**validated_data)
+    @staticmethod
+    def _get_tag_instances(tags_data: list[dict]) -> list[Tag]:
         tags = []
+
         for tag in tags_data:
             created_tag, _ = Tag.objects.get_or_create(**tag)
             tags.append(created_tag)
 
-        post.tags.set(tags)
+        return tags
+
+    @atomic
+    def create(self, validated_data):
+        tags_data = validated_data.pop("tags", None)
+        post = Post.objects.create(**validated_data)
+
+        if tags_data is not None:
+            tags = self._get_tag_instances(tags_data)
+            post.tags.set(tags)
+
+        return post
+
+    @atomic
+    def update(self, instance, validated_data):
+        tags_data = validated_data.pop("tags", None)
+        post = super().update(instance, validated_data)
+
+        if tags_data is not None:
+            tags = self._get_tag_instances(tags_data)
+            post.tags.set(tags)
 
         return post
 
