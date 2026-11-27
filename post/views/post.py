@@ -1,15 +1,26 @@
-from rest_framework import status, viewsets
+from rest_framework import mixins, status
 from rest_framework.decorators import action
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.viewsets import GenericViewSet
 
 from post.models import Post
 from post.permissions import IsPostOwnerOrReadOnly
-from post.serializers.post import PostListSerializer, PostSerializer
+from post.serializers import (
+    PostImageSerializer,
+    PostListSerializer,
+    PostSerializer,
+)
 from shared.permissions import IsAuthenticatedAndVerified
 
 
-class PostViewSet(viewsets.ModelViewSet):
+class PostViewSet(
+    mixins.CreateModelMixin,
+    mixins.UpdateModelMixin,
+    mixins.DestroyModelMixin,
+    mixins.ListModelMixin,
+    GenericViewSet,
+):
     queryset = Post.objects.all()
     permission_classes = (IsAuthenticatedAndVerified, IsPostOwnerOrReadOnly)
 
@@ -17,6 +28,9 @@ class PostViewSet(viewsets.ModelViewSet):
         serializer = PostSerializer
         if self.action == "list":
             serializer = PostListSerializer
+
+        if self.action == "upload_post_image":
+            serializer = PostImageSerializer
 
         return serializer
 
@@ -41,3 +55,12 @@ class PostViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(queryset, many=True)
 
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+    @action(detail=True, methods=["POST"], url_path="upload-image")
+    def upload_post_image(self, request: Request, pk=None) -> Response:
+        post = self.get_object()
+        serializer = self.get_serializer(post, data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return Response(serializer.data, status=status.HTTP_201_CREATED)

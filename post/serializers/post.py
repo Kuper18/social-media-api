@@ -80,3 +80,9 @@ class PostListSerializer(PostSerializer):
             "updated_at",
         )
         read_only_fields = fields
+
+
+class PostImageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Post
+        fields = ("id", "image")
