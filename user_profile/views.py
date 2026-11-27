@@ -11,7 +11,7 @@ from shared.permissions import IsAuthenticatedAndVerified
 from user_profile.filters import ProfileFilter
 from user_profile.models import Follower, Profile
 from user_profile.paginations import PageNumberPagination
-from user_profile.permissions import IsOwnerOrReadOnly
+from user_profile.permissions import IsProfileOwnerOrReadOnly
 from user_profile.serializers import (
     AvatarSerializer,
     ProfileRetrieveSerializer,
@@ -29,7 +29,7 @@ class ProfileViewSet(
     GenericViewSet,
 ):
     queryset = Profile.objects.all()
-    permission_classes = (IsAuthenticatedAndVerified, IsOwnerOrReadOnly)
+    permission_classes = (IsAuthenticatedAndVerified, IsProfileOwnerOrReadOnly)
     pagination_class = PageNumberPagination
     filter_backends = (SearchFilter, DjangoFilterBackend)
     filterset_class = ProfileFilter
@@ -50,7 +50,10 @@ class ProfileViewSet(
         if self.action in ("follow", "list", "retrieve"):
             permission_classes = (IsAuthenticatedAndVerified,)
         else:
-            permission_classes = (IsAuthenticatedAndVerified, IsOwnerOrReadOnly)
+            permission_classes = (
+                IsAuthenticatedAndVerified,
+                IsProfileOwnerOrReadOnly,
+            )
 
         return [permission() for permission in permission_classes]
 
