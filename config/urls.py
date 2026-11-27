@@ -22,6 +22,7 @@ from config.settings import IS_DEV
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("api/", include("post.urls", namespace="post")),
     path("api/users/", include("user.urls", namespace="user")),
     path("api/", include("user_profile.urls", namespace="user_profile")),
 ]
