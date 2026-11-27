@@ -3,11 +3,11 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import mixins, status
 from rest_framework.decorators import action
 from rest_framework.filters import SearchFilter
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
+from shared.permissions import IsAuthenticatedAndVerified
 from user_profile.filters import ProfileFilter
 from user_profile.models import Follower, Profile
 from user_profile.paginations import PageNumberPagination
@@ -29,7 +29,7 @@ class ProfileViewSet(
     GenericViewSet,
 ):
     queryset = Profile.objects.all()
-    permission_classes = (IsAuthenticated, IsOwnerOrReadOnly)
+    permission_classes = (IsAuthenticatedAndVerified, IsOwnerOrReadOnly)
     pagination_class = PageNumberPagination
     filter_backends = (SearchFilter, DjangoFilterBackend)
     filterset_class = ProfileFilter
@@ -48,9 +48,9 @@ class ProfileViewSet(
 
     def get_permissions(self):
         if self.action in ("follow", "list", "retrieve"):
-            permission_classes = (IsAuthenticated,)
+            permission_classes = (IsAuthenticatedAndVerified,)
         else:
-            permission_classes = (IsAuthenticated, IsOwnerOrReadOnly)
+            permission_classes = (IsAuthenticatedAndVerified, IsOwnerOrReadOnly)
 
         return [permission() for permission in permission_classes]
 
