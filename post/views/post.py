@@ -11,6 +11,7 @@ from post.serializers import (
     PostListSerializer,
     PostSerializer,
 )
+from shared import CustomCursorPagination
 from shared.permissions import IsAuthenticatedAndVerified
 
 
@@ -23,9 +24,11 @@ class PostViewSet(
 ):
     queryset = Post.objects.all()
     permission_classes = (IsAuthenticatedAndVerified, IsPostOwnerOrReadOnly)
+    pagination_class = CustomCursorPagination
 
     def get_serializer_class(self):
         serializer = PostSerializer
+
         if self.action == "list":
             serializer = PostListSerializer
 
@@ -36,6 +39,9 @@ class PostViewSet(
 
     def get_queryset(self):
         queryset = self.queryset
+
+        if self.action == "my_posts":
+            queryset = queryset.prefetch_related("tags")
 
         if self.action == "list":
             queryset = (
@@ -52,9 +58,10 @@ class PostViewSet(
     @action(detail=False, methods=["GET"], url_path="my")
     def my_posts(self, request: Request) -> Response:
         queryset = self.get_queryset().filter(author=request.user)
-        serializer = self.get_serializer(queryset, many=True)
+        page = self.paginate_queryset(queryset)
+        serializer = self.get_serializer(page, many=True)
 
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        return self.get_paginated_response(serializer.data)
 
     @action(detail=True, methods=["POST"], url_path="upload-image")
     def upload_post_image(self, request: Request, pk=None) -> Response:
