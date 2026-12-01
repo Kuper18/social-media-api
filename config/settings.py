@@ -68,6 +68,7 @@ INSTALLED_APPS = [
     "user",
     "user_profile",
     "post",
+    "comment",
 ]
 
 if IS_DEV:
