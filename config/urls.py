@@ -17,14 +17,22 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import include, path
+from rest_framework import routers
 
 from config.settings import IS_DEV
+from post.views import PostViewSet
+from post.views.tag import TagViewSet
+from user_profile.views import ProfileViewSet
+
+router = routers.DefaultRouter()
+router.register("posts", PostViewSet)
+router.register("profiles", ProfileViewSet)
+router.register("tags", TagViewSet)
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("api/", include("post.urls", namespace="post")),
     path("api/users/", include("user.urls", namespace="user")),
-    path("api/", include("user_profile.urls", namespace="user_profile")),
+    path("api/", include(router.urls)),
 ]
 
 if IS_DEV:
