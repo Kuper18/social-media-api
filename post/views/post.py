@@ -1,9 +1,11 @@
+from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import mixins, status
 from rest_framework.decorators import action
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
+from post.filters import PostFilter
 from post.models import Post
 from post.permissions import IsPostOwnerOrReadOnly
 from post.serializers import (
@@ -25,6 +27,8 @@ class PostViewSet(
     queryset = Post.objects.all()
     permission_classes = (IsAuthenticatedAndVerified, IsPostOwnerOrReadOnly)
     pagination_class = CustomCursorPagination
+    filter_backends = (DjangoFilterBackend,)
+    filterset_class = PostFilter
 
     def get_serializer_class(self):
         serializer = PostSerializer
