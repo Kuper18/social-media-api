@@ -7,10 +7,9 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
-from shared.permissions import IsAuthenticatedAndVerified
+from shared import IsAuthenticatedAndVerified, PageNumberPagination
 from user_profile.filters import ProfileFilter
 from user_profile.models import Follower, Profile
-from user_profile.paginations import PageNumberPagination
 from user_profile.permissions import IsProfileOwnerOrReadOnly
 from user_profile.serializers import (
     AvatarSerializer,

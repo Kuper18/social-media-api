@@ -13,8 +13,7 @@ from post.serializers import (
     PostListSerializer,
     PostSerializer,
 )
-from shared import CustomCursorPagination
-from shared.permissions import IsAuthenticatedAndVerified
+from shared import CursorPagination, IsAuthenticatedAndVerified
 
 
 class PostViewSet(
@@ -26,7 +25,7 @@ class PostViewSet(
 ):
     queryset = Post.objects.all()
     permission_classes = (IsAuthenticatedAndVerified, IsPostOwnerOrReadOnly)
-    pagination_class = CustomCursorPagination
+    pagination_class = CursorPagination
     filter_backends = (DjangoFilterBackend,)
     filterset_class = PostFilter
 
