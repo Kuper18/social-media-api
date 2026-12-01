@@ -4,7 +4,7 @@ from rest_framework.viewsets import GenericViewSet
 
 from post.models import Tag
 from post.serializers import TagSerializer
-from shared import CursorPagination
+from post.tag_pagination import TagPagination
 
 
 class TagViewSet(
@@ -13,6 +13,6 @@ class TagViewSet(
 ):
     queryset = Tag.objects.all()
     serializer_class = TagSerializer
-    pagination_class = CursorPagination
+    pagination_class = TagPagination
     filter_backends = (SearchFilter,)
     search_fields = ("name",)
