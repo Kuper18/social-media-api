@@ -7,6 +7,7 @@ class CommentFilter(FilterSet):
     post = NumberFilter(
         field_name="post__id",
         lookup_expr="exact",
+        required=True,
     )
 
     class Meta:
@@ -16,5 +17,5 @@ class CommentFilter(FilterSet):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        if self.request and self.request.method == "GET":
-            self.filters["post"].required = True
+        if self.request and self.request.method != "GET":
+            self.filters["post"].extra["required"] = False
