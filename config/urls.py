@@ -19,6 +19,7 @@ from django.contrib import admin
 from django.urls import include, path
 from rest_framework import routers
 
+from comment.views import CommentViewSet
 from config.settings import IS_DEV
 from post.views import PostViewSet
 from post.views.tag import TagViewSet
@@ -28,6 +29,7 @@ router = routers.DefaultRouter()
 router.register("posts", PostViewSet)
 router.register("profiles", ProfileViewSet)
 router.register("tags", TagViewSet)
+router.register("comments", CommentViewSet)
 
 urlpatterns = [
     path("admin/", admin.site.urls),
