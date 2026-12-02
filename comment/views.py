@@ -5,6 +5,10 @@ from rest_framework.viewsets import GenericViewSet
 from comment.filters import CommentFilter
 from comment.models import Comment
 from comment.models.serilaizers import CommentSerializer
+from comment.models.serilaizers.comment import (
+    CommentListSerializer,
+    CommentUpdateSerializer,
+)
 from comment.permissions import IsCommentOwnerOrReadOnly
 from shared import (
     CursorPagination,
@@ -20,7 +24,6 @@ class CommentViewSet(
     GenericViewSet,
 ):
     queryset = Comment.objects.all()
-    serializer_class = CommentSerializer
     permission_classes = (
         IsAuthenticatedAndVerified,
         IsCommentOwnerOrReadOnly,
@@ -28,6 +31,17 @@ class CommentViewSet(
     pagination_class = CursorPagination
     filter_backends = (DjangoFilterBackend,)
     filterset_class = CommentFilter
+
+    def get_serializer_class(self):
+        serializer = CommentSerializer
+
+        if self.action in ("update", "partial_update"):
+            serializer = CommentUpdateSerializer
+
+        if self.action == "list":
+            serializer = CommentListSerializer
+
+        return serializer
 
     def perform_create(self, serializer):
         serializer.save(author=self.request.user)
