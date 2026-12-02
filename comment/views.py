@@ -43,5 +43,13 @@ class CommentViewSet(
 
         return serializer
 
+    def get_queryset(self):
+        queryset = self.queryset
+
+        if self.action == "list":
+            queryset = queryset.select_related("author__profile")
+
+        return queryset
+
     def perform_create(self, serializer):
         serializer.save(author=self.request.user)
