@@ -1,4 +1,8 @@
-from django.db.models import Count
+from django.db.models import (
+    Count,
+    Exists,
+    OuterRef,
+)
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import mixins, status
 from rest_framework.decorators import action
@@ -68,7 +72,16 @@ class PostViewSet(
                 queryset.filter(author__followers__follower=self.request.user)
                 .select_related("author__profile")
                 .prefetch_related("tags")
-                .annotate(comments_count=Count("comments"))
+                .annotate(
+                    comments_count=Count("comments", distinct=True),
+                    likes_count=Count("likes", distinct=True),
+                    is_liked=Exists(
+                        PostLike.objects.filter(
+                            post=OuterRef("pk"),
+                            user=self.request.user,
+                        )
+                    ),
+                )
             )
 
         return queryset
