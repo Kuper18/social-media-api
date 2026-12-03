@@ -1,0 +1,25 @@
+from django.db import models
+from django.db.models import UniqueConstraint
+
+from config import settings
+
+
+class Like(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="likes",
+    )
+    post = models.ForeignKey(
+        "Post",
+        on_delete=models.CASCADE,
+        related_name="likes",
+    )
+
+    class Meta:
+        constraints = (
+            UniqueConstraint(fields=["user", "post"], name="unique_like"),
+        )
+
+    def __str__(self):
+        return f"{self.id}"
