@@ -1,6 +1,6 @@
 services:
   api:
-    container_name: "social-media-api"
+    container_name: "api"
     build:
       context: .
       args:
@@ -23,7 +23,10 @@ services:
         restart: true
 
   celery:
-    build: .
+    build:
+      context: .
+      args:
+        INSTALL_DEV: "true"
     container_name: celery-worker
     command: "celery -A config worker -l info"
     depends_on:

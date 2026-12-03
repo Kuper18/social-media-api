@@ -17,7 +17,6 @@ class Post(models.Model):
         related_name="posts",
     )
     tags = models.ManyToManyField("Tag", blank=True, related_name="posts")
-    # TODO: add comments relations
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
