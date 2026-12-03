@@ -82,6 +82,7 @@ class PostListSerializer(PostSerializer):
         read_only=True,
         source="author.profile",
     )
+    comments_count = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = Post
@@ -92,6 +93,7 @@ class PostListSerializer(PostSerializer):
             "content",
             "tags",
             "author",
+            "comments_count",
             "created_at",
             "updated_at",
         )
