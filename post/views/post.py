@@ -6,6 +6,8 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
+from like.models import PostLike
+from like.serializers.post_like import PostLikeSerializer
 from post.filters import PostFilter
 from post.models import Post
 from post.permissions import IsPostOwnerOrReadOnly
@@ -30,6 +32,17 @@ class PostViewSet(
     filter_backends = (DjangoFilterBackend,)
     filterset_class = PostFilter
 
+    def get_permissions(self):
+        if self.action in ("list", "like"):
+            permission_classes = (IsAuthenticatedAndVerified,)
+        else:
+            permission_classes = (
+                IsAuthenticatedAndVerified,
+                IsPostOwnerOrReadOnly,
+            )
+
+        return [permission() for permission in permission_classes]
+
     def get_serializer_class(self):
         serializer = PostSerializer
 
@@ -38,6 +51,9 @@ class PostViewSet(
 
         if self.action == "upload_post_image":
             serializer = PostImageSerializer
+
+        if self.action == "like":
+            serializer = PostLikeSerializer
 
         return serializer
 
@@ -76,3 +92,33 @@ class PostViewSet(
         serializer.save()
 
         return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=["POST", "DELETE"], url_path="like")
+    def like(self, request: Request, pk=None) -> Response:
+        post = self.get_object()
+
+        if request.method == "POST":
+            serializer = self.get_serializer(
+                data={"post": post.pk},
+                context={"request": request},
+            )
+            serializer.is_valid(raise_exception=True)
+            serializer.save(user=request.user)
+
+            return Response(
+                {"detail": "You liked the post."},
+                status=status.HTTP_201_CREATED,
+            )
+
+        is_deleted, _ = PostLike.objects.filter(
+            post=post,
+            user=request.user,
+        ).delete()
+
+        if not is_deleted:
+            return Response(
+                {"detail": "Like not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        return Response(status=status.HTTP_204_NO_CONTENT)

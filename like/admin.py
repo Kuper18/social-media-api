@@ -1,3 +1,8 @@
 from django.contrib import admin
 
-# Register your models here.
+from like.models import PostLike
+
+
+@admin.register(PostLike)
+class PostLikeAdmin(admin.ModelAdmin):
+    pass
