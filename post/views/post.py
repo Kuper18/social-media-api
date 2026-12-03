@@ -50,7 +50,7 @@ class PostViewSet(
     def get_serializer_class(self):
         serializer = PostSerializer
 
-        if self.action == "list":
+        if self.action in ("list", "liked_posts"):
             serializer = PostListSerializer
 
         if self.action == "upload_post_image":
@@ -67,7 +67,7 @@ class PostViewSet(
         if self.action == "my_posts":
             queryset = queryset.prefetch_related("tags")
 
-        if self.action == "list":
+        if self.action in ("list", "liked_posts"):
             queryset = (
                 queryset.filter(author__followers__follower=self.request.user)
                 .select_related("author__profile")
@@ -92,6 +92,14 @@ class PostViewSet(
     @action(detail=False, methods=["GET"], url_path="my")
     def my_posts(self, request: Request) -> Response:
         queryset = self.get_queryset().filter(author=request.user)
+        page = self.paginate_queryset(queryset)
+        serializer = self.get_serializer(page, many=True)
+
+        return self.get_paginated_response(serializer.data)
+
+    @action(detail=False, methods=["GET"], url_path="liked")
+    def liked_posts(self, request: Request) -> Response:
+        queryset = self.get_queryset().filter(likes__user=request.user)
         page = self.paginate_queryset(queryset)
         serializer = self.get_serializer(page, many=True)
 
