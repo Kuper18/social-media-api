@@ -4,14 +4,14 @@ from django.db.models import UniqueConstraint
 from config import settings
 
 
-class Like(models.Model):
+class PostLike(models.Model):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="likes",
     )
     post = models.ForeignKey(
-        "Post",
+        "post.Post",
         on_delete=models.CASCADE,
         related_name="likes",
     )

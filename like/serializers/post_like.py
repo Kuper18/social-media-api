@@ -1,10 +1,10 @@
 from rest_framework import serializers
 
-from post.models import Like
+from like.models import PostLike
 
 
-class LikeSerializer(serializers.ModelSerializer):
+class PostLikeSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Like
+        model = PostLike
         fields = ("id", "user", "post")
         read_only_fields = ("id",)
