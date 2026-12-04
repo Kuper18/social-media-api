@@ -39,5 +39,25 @@ urlpatterns = [
 
 if IS_DEV:
     from debug_toolbar.toolbar import debug_toolbar_urls
+    from drf_spectacular.views import (
+        SpectacularAPIView,
+        SpectacularRedocView,
+        SpectacularSwaggerView,
+    )
+
+    patterns = [
+        path("api/doc/", SpectacularAPIView.as_view(), name="schema"),
+        path(
+            "api/doc/swagger/",
+            SpectacularSwaggerView.as_view(url_name="schema"),
+            name="swagger-ui",
+        ),
+        path(
+            "api/doc/redoc/",
+            SpectacularRedocView.as_view(url_name="schema"),
+            name="redoc",
+        ),
+    ]
 
     urlpatterns += debug_toolbar_urls()
+    urlpatterns += patterns
