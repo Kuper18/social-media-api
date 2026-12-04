@@ -1,7 +1,4 @@
 from django.urls import path
-from rest_framework_simplejwt.views import (
-    TokenRefreshView,
-)
 
 from user.views import (
     ConfirmEmailView,
@@ -10,6 +7,7 @@ from user.views import (
     LoginView,
     ResendConfirmationView,
     ResetPasswordView,
+    TokenRefreshView,
 )
 
 urlpatterns = (
