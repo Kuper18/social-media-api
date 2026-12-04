@@ -64,8 +64,7 @@ class ResendConfirmationView(APIView):
         )
 
         if user:
-            user.email_confirmation_token.all().delete()
-            token = EmailConfirmationToken.objects.create(user=user)
+            token = EmailConfirmationToken.generate_token(user)
             send_confirmation_email.delay_on_commit(
                 user_email=user.email,
                 token_id=token.pk,
