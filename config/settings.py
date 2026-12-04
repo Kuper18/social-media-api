@@ -73,13 +73,33 @@ INSTALLED_APPS = [
 ]
 
 if IS_DEV:
-    INSTALLED_APPS += ["debug_toolbar"]
+    INSTALLED_APPS += ["debug_toolbar", "drf_spectacular"]
     DEBUG_TOOLBAR_CONFIG = {
         "SHOW_TOOLBAR_CALLBACK": "debug_toolbar.middleware.show_toolbar_with_docker",
     }
     INTERNAL_IPS = [
         "127.0.0.1",
     ]
+    SPECTACULAR_SETTINGS = {
+        "TITLE": "Social Media API Service",
+        "DESCRIPTION": "REST API for social media service.",
+        "VERSION": "1.0.0",
+        "SERVERS": [
+            {
+                "url": "http://127.0.0.1:8000",
+                "description": "Local development",
+            },
+        ],
+        "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"],
+        "SWAGGER_UI_SETTINGS": {
+            "deepLinking": True,
+            "defaultModelRendering": "model",
+            "persistAuthorization": True,
+            "defaultModelsExpandDepth": 2,
+            "defaultModelExpandDepth": 2,
+            "filter": True,
+        },
+    }
 
 
 AUTH_USER_MODEL = "user.User"
@@ -193,7 +213,7 @@ MAILERS = {
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL")
 FRONTEND_URL = os.environ.get("FRONTEND_URL")
 
-REST_FRAMEWORK = {
+REST_FRAMEWORK: dict[str, tuple[str] | list[str] | dict[str, str] | str] = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ),
@@ -212,6 +232,11 @@ REST_FRAMEWORK = {
         "reset_password": "5/hour",
     },
 }
+
+if IS_DEV:
+    REST_FRAMEWORK["DEFAULT_SCHEMA_CLASS"] = (
+        "drf_spectacular.openapi.AutoSchema"
+    )
 
 
 # Simple JWT configuration

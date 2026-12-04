@@ -18,6 +18,7 @@ ruff = "*"
 djangorestframework-stubs = "*"
 celery-types = "*"
 django-debug-toolbar = "*"
+drf-spectacular = "*"
 
 [requires]
 python_version = "3.14"
