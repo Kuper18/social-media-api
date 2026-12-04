@@ -1,6 +1,7 @@
 import uuid
 from datetime import timedelta
 
+from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.utils import timezone
 
@@ -24,3 +25,8 @@ class EmailConfirmationToken(models.Model):
     @property
     def is_expired(self):
         return timezone.now() > self.created_at + self._TOKEN_LIFETIME
+
+    @staticmethod
+    def generate_token(user: AbstractUser) -> "EmailConfirmationToken":
+        user.email_confirmation_token.all().delete()
+        return EmailConfirmationToken.objects.create(user=user)

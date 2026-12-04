@@ -1,6 +1,5 @@
 from django.db import transaction
 from rest_framework import status
-from rest_framework.exceptions import MethodNotAllowed
 from rest_framework.generics import CreateAPIView, RetrieveUpdateAPIView
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request

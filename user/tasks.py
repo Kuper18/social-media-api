@@ -6,7 +6,9 @@ from config import settings
 
 @shared_task
 def send_confirmation_email(
-    user_email: str, user_first_name: str, token_id: str
+    user_email: str,
+    user_first_name: str,
+    token_id: str,
 ) -> None:
     link = f"{settings.FRONTEND_URL}/confirm-email/{token_id}/"
 
