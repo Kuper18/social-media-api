@@ -3,9 +3,10 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APIClient
 
+from shared.factories import create_user
 from user_profile.models import Profile
 from user_profile.serializers import ProfileSerializer
-from user_profile.tests.helpers import create_user, make_profile
+from user_profile.tests.helpers import make_profile
 
 
 class TestUserProfile(TestCase):

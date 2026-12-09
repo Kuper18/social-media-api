@@ -1,23 +1,16 @@
-from django.contrib.auth import get_user_model
 from django.urls import reverse
 from django.utils import timezone
 
+from shared.factories import create_user
 from user.models import EmailConfirmationToken
 
-User = get_user_model()
 PASSWORD = "strongpass123"
 REGISTER_URL = reverse("user:create-user")
 ME_URL = reverse("user:manage-user")
 
 
 def make_user(email="test@example.com", is_verified=False):
-    return User.objects.create_user(
-        email=email,
-        password=PASSWORD,
-        first_name="John",
-        last_name="Doe",
-        is_verified=is_verified,
-    )
+    return create_user(email=email, is_verified=is_verified, password=PASSWORD)
 
 
 def age_token(token, delta):

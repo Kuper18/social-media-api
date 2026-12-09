@@ -8,7 +8,8 @@ from PIL import Image
 from rest_framework import status
 from rest_framework.test import APIClient
 
-from user_profile.tests.helpers import create_user, make_profile
+from shared.factories import create_user
+from user_profile.tests.helpers import make_profile
 
 
 class TestProfileAvatar(TestCase):
