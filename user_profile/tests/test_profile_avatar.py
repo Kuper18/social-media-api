@@ -1,14 +1,11 @@
-import io
-
 from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
-from PIL import Image
 from rest_framework import status
 from rest_framework.test import APIClient
 
-from shared.factories import create_user
+from shared.factories import create_user, make_image
 from user_profile.tests.helpers import make_profile
 
 
@@ -32,18 +29,10 @@ class TestProfileAvatar(TestCase):
         storage_override.enable()
         self.addCleanup(storage_override.disable)
 
-    @staticmethod
-    def make_image(name="avatar.png"):
-        buffer = io.BytesIO()
-        Image.new("RGB", (50, 50), color="red").save(buffer, format="PNG")
-        return SimpleUploadedFile(
-            name, buffer.getvalue(), content_type="image/png"
-        )
-
     def test_upload_avatar(self):
         res = self.client.post(
             self.avatar_url(self.profile.pk),
-            {"avatar": self.make_image()},
+            {"avatar": make_image()},
             format="multipart",
         )
 
@@ -60,7 +49,7 @@ class TestProfileAvatar(TestCase):
 
         res = self.client.post(
             self.avatar_url(profile.pk),
-            {"avatar": self.make_image()},
+            {"avatar": make_image()},
             format="multipart",
         )
 
@@ -93,7 +82,7 @@ class TestProfileAvatar(TestCase):
     def test_upload_avatar_profile_not_found(self):
         res = self.client.post(
             self.avatar_url(999999),
-            {"avatar": self.make_image()},
+            {"avatar": make_image()},
             format="multipart",
         )
 

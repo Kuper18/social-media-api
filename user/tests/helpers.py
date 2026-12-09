@@ -1,3 +1,4 @@
+from django.contrib.auth import get_user_model
 from django.urls import reverse
 from django.utils import timezone
 
@@ -7,6 +8,7 @@ from user.models import EmailConfirmationToken
 PASSWORD = "strongpass123"
 REGISTER_URL = reverse("user:create-user")
 ME_URL = reverse("user:manage-user")
+User = get_user_model()
 
 
 def make_user(email="test@example.com", is_verified=False):
