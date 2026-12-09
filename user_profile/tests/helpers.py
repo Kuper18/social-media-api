@@ -1,9 +1,10 @@
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import AbstractUser
 
 from user_profile.models import Profile
 
 
-def create_user(email, is_verified=True):
+def create_user(email: str, is_verified=True) -> AbstractUser:
     return get_user_model().objects.create_user(
         first_name="Test",
         last_name="Test",
@@ -13,5 +14,5 @@ def create_user(email, is_verified=True):
     )
 
 
-def make_profile(user, nickname, **extra):
+def make_profile(user: AbstractUser, nickname: str, **extra) -> Profile:
     return Profile.objects.create(user=user, nickname=nickname, **extra)
