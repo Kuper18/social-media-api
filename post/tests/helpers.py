@@ -3,6 +3,7 @@ from django.test import TestCase
 from django.urls import reverse
 from rest_framework.test import APIClient
 
+from like.models import PostLike
 from post.models import Post, Tag
 from shared.factories import create_user
 from user_profile.models import Follower
@@ -23,6 +24,10 @@ def make_post(
     return post
 
 
+def make_like(user: AbstractUser, post: Post) -> PostLike:
+    return PostLike.objects.create(user=user, post=post)
+
+
 class PostAPITestCase(TestCase):
     def setUp(self):
         self.client = APIClient()
@@ -30,16 +35,21 @@ class PostAPITestCase(TestCase):
         self.profile = make_profile(self.user, "alice")
         self.client.force_authenticate(user=self.user)
 
+        self.liked_posts_url = reverse("post-liked-posts")
         self.list_url = reverse("post-list")
         self.my_posts_url = reverse("post-my-posts")
 
     @staticmethod
-    def detail_url(pk: int):
+    def detail_url(pk: int) -> str:
         return reverse("post-detail", kwargs={"pk": pk})
 
     @staticmethod
-    def upload_image_url(pk: int):
+    def upload_image_url(pk: int) -> str:
         return reverse("post-upload-post-image", kwargs={"pk": pk})
+
+    @staticmethod
+    def like_url(pk: int) -> str:
+        return reverse("post-like", kwargs={"pk": pk})
 
     def make_author(self, email: str, nickname: str, follow: bool = True):
         author = create_user(email=email)

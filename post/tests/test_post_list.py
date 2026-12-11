@@ -1,37 +1,39 @@
 from rest_framework import status
 
-from post.tests.helpers import PostAPITestCase, make_post
+from post.tests.helpers import PostAPITestCase, make_like, make_post
 from shared.factories import create_user
 
 
 class TestPostList(PostAPITestCase):
+    def setUp(self):
+        super().setUp()
+        self.bob = self.make_author("bob@test.com", "bob")
+        self.carol = self.make_author("carol@test.com", "carol")
+
     @staticmethod
     def post_ids(res):
         return {item["id"] for item in res.data["results"]}
 
     def test_list_returns_posts_of_followed_authors(self):
-        bob = self.make_author("bob@test.com", "bob")
-        carol = self.make_author("carol@test.com", "carol", follow=False)
-        bobs_post = make_post(bob, title="bob post")
-        make_post(carol, title="carol post")
+        bob_post = make_post(self.bob, title="bob post")
+        carol_post = make_post(self.carol, title="carol post")
 
         res = self.client.get(self.list_url)
 
         self.assertEqual(res.status_code, status.HTTP_200_OK)
-        self.assertEqual(self.post_ids(res), {bobs_post.id})
+        self.assertEqual(self.post_ids(res), {bob_post.id, carol_post.id})
 
     def test_list_excludes_own_posts(self):
-        bob = self.make_author("bob@test.com", "bob")
         make_post(self.user, title="my post")
-        bobs_post = make_post(bob, title="bob post")
+        bobs_post = make_post(self.bob, title="bob post")
 
         res = self.client.get(self.list_url)
 
         self.assertEqual(self.post_ids(res), {bobs_post.pk})
 
     def test_list_is_empty_when_following_nobody(self):
-        bob = self.make_author("bob@test.com", "bob", follow=False)
-        make_post(bob)
+        john = self.make_author("john@test.com", "john", follow=False)
+        make_post(john)
 
         res = self.client.get(self.list_url)
 
@@ -39,8 +41,7 @@ class TestPostList(PostAPITestCase):
         self.assertEqual(res.data["results"], [])
 
     def test_list_is_ordered_newest_first(self):
-        bob = self.make_author("bob@test.com", "bob")
-        ids = [make_post(bob, title=f"post {i}").pk for i in range(3)]
+        ids = [make_post(self.bob, title=f"post {i}").pk for i in range(3)]
 
         res = self.client.get(self.list_url)
 
@@ -54,10 +55,9 @@ class TestPostList(PostAPITestCase):
             self.assertIn(key, res.data)
 
     def test_returns_only_own_posts(self):
-        bob = self.make_author("bob@test.com", "bob")
         my_post_1 = make_post(self.user, title="mine 1")
         my_post_2 = make_post(self.user, title="mine 2")
-        make_post(bob, title="bob post")
+        make_post(self.bob, title="bob post")
 
         res = self.client.get(self.my_posts_url)
 
@@ -79,3 +79,22 @@ class TestPostList(PostAPITestCase):
         res = self.client.get(self.list_url)
 
         self.assertEqual(res.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_list_liked_posts(self):
+        bob_post = make_post(self.bob, title="bob post")
+        carol_post = make_post(self.carol, title="carol post")
+        make_like(self.user, bob_post)
+        make_like(self.user, carol_post)
+
+        res = self.client.get(self.liked_posts_url)
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(self.post_ids(res), {bob_post.id, carol_post.id})
+
+    def test_liked_posts_do_not_include_unliked_post(self):
+        post = make_post(self.bob)
+        self.client.post(self.like_url(post.pk))
+        self.client.delete(self.like_url(post.pk))
+
+        res = self.client.get(self.liked_posts_url)
+
+        self.assertEqual(res.data["results"], [])
