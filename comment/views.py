@@ -4,12 +4,12 @@ from rest_framework.viewsets import GenericViewSet
 
 from comment.filters import CommentFilter
 from comment.models import Comment
-from comment.models.serilaizers import CommentSerializer
-from comment.models.serilaizers.comment import (
+from comment.permissions import IsCommentOwnerOrReadOnly
+from comment.serilaizers import CommentSerializer
+from comment.serilaizers.comment import (
     CommentListSerializer,
     CommentUpdateSerializer,
 )
-from comment.permissions import IsCommentOwnerOrReadOnly
 from shared import (
     CursorPagination,
     IsAuthenticatedAndVerified,
