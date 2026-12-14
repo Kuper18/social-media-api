@@ -134,17 +134,50 @@ Update the variables in `.env` according to your environment.
 docker compose up -d
 ```
 
-### 4. Apply database migrations
+The API container automatically applies database migrations before starting the Django development server.
 
-```bash
-docker compose exec api python manage.py migrate
-```
-
-### 5. Create a superuser
+### 4. Create a superuser
 
 ```bash
 docker compose exec api python manage.py createsuperuser
 ```
+
+## Development Tools
+
+The project includes additional tools to simplify local development and debugging.
+
+| Tool         | URL                                    | Description                   |
+|--------------|----------------------------------------|-------------------------------|
+| Django API   | http://localhost:8000/                 | Backend API                   |
+| Django Admin | http://localhost:8000/admin/           | Django administration         |
+| Adminer      | http://localhost:8080/                 | Database management interface |
+| Mailpit      | http://localhost:8025/                 | Email testing interface       |
+| Swagger UI   | http://localhost:8000/api/doc/swagger/ | Interactive API documentation |
+| ReDoc        | http://localhost:8000/api/doc/redoc/   | API documentation             |
+
+### Adminer
+
+Adminer provides a lightweight web interface for managing the PostgreSQL database.
+
+To connect to the database, use the following configuration:
+
+| Field    | Value                           |
+|----------|---------------------------------|
+| System   | PostgreSQL                      |
+| Server   | `db`                            |
+| Username | `POSTGRES_USER` from `.env`     |
+| Password | `POSTGRES_PASSWORD` from `.env` |
+| Database | `POSTGRES_DB` from `.env`       |
+
+Open [http://localhost:8080/](http://localhost:8080/) to access Adminer.
+
+### Mailpit
+
+Mailpit is used to capture outgoing emails during development instead of delivering them to real email addresses.
+
+- Web UI: [http://localhost:8025/](http://localhost:8025/)
+- SMTP host (Docker network): `mailpit`
+- SMTP port (Docker network): `1025`
 
 ## Environment Variables
 
