@@ -12,6 +12,7 @@ psycopg = {extras = ["binary"], version = "*"}
 pillow = "*"
 django-storages = {extras = ["s3"], version = "*"}
 django-filter = "*"
+python-dotenv = "*"
 
 [dev-packages]
 ruff = "*"
@@ -19,6 +20,9 @@ djangorestframework-stubs = "*"
 celery-types = "*"
 django-debug-toolbar = "*"
 drf-spectacular = "*"
+pytest = "*"
+pytest-django = "*"
+pytest-env = "*"
 
 [requires]
 python_version = "3.14"

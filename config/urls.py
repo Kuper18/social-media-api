@@ -20,7 +20,7 @@ from django.urls import include, path
 from rest_framework import routers
 
 from comment.views import CommentViewSet
-from config.settings import IS_DEV
+from config.settings import IS_DEV, TESTING
 from post.views import PostViewSet
 from post.views.tag import TagViewSet
 from user_profile.views import ProfileViewSet
@@ -38,7 +38,6 @@ urlpatterns = [
 ]
 
 if IS_DEV:
-    from debug_toolbar.toolbar import debug_toolbar_urls
     from drf_spectacular.views import (
         SpectacularAPIView,
         SpectacularRedocView,
@@ -59,5 +58,9 @@ if IS_DEV:
         ),
     ]
 
-    urlpatterns += debug_toolbar_urls()
     urlpatterns += patterns
+
+    if not TESTING:
+        from debug_toolbar.toolbar import debug_toolbar_urls
+
+        urlpatterns += debug_toolbar_urls()

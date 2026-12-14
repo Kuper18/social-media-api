@@ -74,6 +74,8 @@ class ProfileRetrieveSerializer(serializers.ModelSerializer):
 
 
 class AvatarSerializer(serializers.ModelSerializer):
+    avatar = serializers.ImageField(required=True)
+
     class Meta:
         model = Profile
         fields = ("id", "avatar")

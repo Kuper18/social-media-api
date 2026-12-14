@@ -26,7 +26,12 @@ class ResetPasswordView(APIView):
         try:
             uid = force_str(urlsafe_base64_decode(uidb64))
             user = user_model.objects.get(pk=uid)
-        except (TypeError, ValueError, OverflowError, user_model.DoesNotExist):
+        except (
+            TypeError,
+            ValueError,
+            OverflowError,
+            user_model.DoesNotExist,
+        ):
             user = None
 
         if not user or not default_token_generator.check_token(

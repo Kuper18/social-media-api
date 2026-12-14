@@ -11,11 +11,17 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 import os
+import sys
 from datetime import timedelta
 from pathlib import Path
 
+from dotenv import load_dotenv
+
+load_dotenv()
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+TESTING = "test" in sys.argv or "PYTEST_VERSION" in os.environ
 
 
 def env_bool(name: str, default: bool = False) -> bool:
@@ -72,7 +78,7 @@ INSTALLED_APPS = [
     "like",
 ]
 
-if IS_DEV:
+if IS_DEV and not TESTING:
     INSTALLED_APPS += ["debug_toolbar", "drf_spectacular"]
     DEBUG_TOOLBAR_CONFIG = {
         "SHOW_TOOLBAR_CALLBACK": "debug_toolbar.middleware.show_toolbar_with_docker",
@@ -114,7 +120,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-if IS_DEV:
+if IS_DEV and not TESTING:
     MIDDLEWARE.insert(
         0,
         "debug_toolbar.middleware.DebugToolbarMiddleware",

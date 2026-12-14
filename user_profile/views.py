@@ -90,7 +90,6 @@ class ProfileViewSet(
 
     @action(detail=True, methods=["POST", "DELETE"], url_path="follow")
     def follow(self, request: Request, pk=None) -> Response:
-
         following_profile = self.get_object()
 
         if request.method == "POST":

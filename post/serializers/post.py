@@ -105,6 +105,8 @@ class PostListSerializer(PostSerializer):
 
 
 class PostImageSerializer(serializers.ModelSerializer):
+    image = serializers.ImageField(required=True)
+
     class Meta:
         model = Post
         fields = ("id", "image")
