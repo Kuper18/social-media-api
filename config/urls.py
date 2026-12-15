@@ -14,9 +14,53 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
+from rest_framework import routers
+
+from comment.views import CommentViewSet
+from config.settings import IS_DEV, TESTING
+from post.views import PostViewSet
+from post.views.tag import TagViewSet
+from user_profile.views import ProfileViewSet
+
+router = routers.DefaultRouter()
+router.register("posts", PostViewSet)
+router.register("profiles", ProfileViewSet)
+router.register("tags", TagViewSet)
+router.register("comments", CommentViewSet)
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path("admin/", admin.site.urls),
+    path("api/users/", include("user.urls", namespace="user")),
+    path("api/", include(router.urls)),
 ]
+
+if IS_DEV:
+    from drf_spectacular.views import (
+        SpectacularAPIView,
+        SpectacularRedocView,
+        SpectacularSwaggerView,
+    )
+
+    patterns = [
+        path("api/doc/", SpectacularAPIView.as_view(), name="schema"),
+        path(
+            "api/doc/swagger/",
+            SpectacularSwaggerView.as_view(url_name="schema"),
+            name="swagger-ui",
+        ),
+        path(
+            "api/doc/redoc/",
+            SpectacularRedocView.as_view(url_name="schema"),
+            name="redoc",
+        ),
+    ]
+
+    urlpatterns += patterns
+
+    if not TESTING:
+        from debug_toolbar.toolbar import debug_toolbar_urls
+
+        urlpatterns += debug_toolbar_urls()
